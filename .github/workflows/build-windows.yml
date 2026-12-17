@@ -23,6 +23,16 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Download free EasyList filters
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $a = Invoke-WebRequest -Uri 'https://easylist.to/easylist/easylist.txt' -UseBasicParsing
+          $b = Invoke-WebRequest -Uri 'https://easylist.to/easylist/easyprivacy.txt' -UseBasicParsing
+          $content = $a.Content + "`n" + $b.Content
+          Set-Content -Path 'src/CleanBrowse/adblock-filters.txt' -Value $content -Encoding utf8
+          Write-Host "Downloaded EasyList + EasyPrivacy ($($content.Length) characters)"
+
       - name: Publish self-contained Windows app
         run: >-
           dotnet publish src/CleanBrowse/CleanBrowse.csproj
