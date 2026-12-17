@@ -33,6 +33,10 @@ jobs:
           Set-Content -Path 'src/CleanBrowse/adblock-filters.txt' -Value $content -Encoding utf8
           Write-Host "Downloaded EasyList + EasyPrivacy ($($content.Length) characters)"
 
+      - name: Generate CleanBrowse app and taskbar icon
+        shell: pwsh
+        run: ./src/CleanBrowse/generate-icon.ps1
+
       - name: Publish self-contained Windows app
         run: >-
           dotnet publish src/CleanBrowse/CleanBrowse.csproj
