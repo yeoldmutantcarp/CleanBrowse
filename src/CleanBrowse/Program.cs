@@ -2,6 +2,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Drawing;
 using System.IO;
+using System.Text.RegularExpressions;
 
 namespace CleanBrowse;
 
@@ -33,6 +34,9 @@ internal sealed class BrowserWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(15, 18, 28);
         ForeColor = Color.White;
+        ShowIcon = true;
+        try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application; }
+        catch { Icon = SystemIcons.Application; }
 
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, WrapContents = false, Padding = new Padding(8), BackColor = Color.FromArgb(24, 29, 43) };
         Button Make(string label, Action action)
@@ -63,12 +67,32 @@ internal sealed class BrowserWindow : Form
 
     private void LoadDomains()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "blocked-domains.txt");
+        LoadDomainFile(Path.Combine(AppContext.BaseDirectory, "blocked-domains.txt"), false);
+        // EasyList and EasyPrivacy are downloaded by the free GitHub Actions build.
+        // Convert their network rules into a fast hostname deny-list for WebView2.
+        LoadDomainFile(Path.Combine(AppContext.BaseDirectory, "adblock-filters.txt"), true);
+    }
+
+    private void LoadDomainFile(string path, bool parseFilterSyntax)
+    {
         if (!File.Exists(path)) return;
-        foreach (var line in File.ReadLines(path))
+        foreach (var raw in File.ReadLines(path))
         {
-            var host = line.Trim().TrimStart('.');
-            if (host.Length > 0 && !host.StartsWith('#')) blocked.Add(host);
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith('#') || line.StartsWith('!') || line.StartsWith("@@")) continue;
+            if (parseFilterSyntax)
+            {
+                if (!line.StartsWith("||", StringComparison.Ordinal)) continue;
+                var tail = line[2..];
+                var end = tail.IndexOfAny(new[] { '/', '^', '$', '?', '*' });
+                var host = (end >= 0 ? tail[..end] : tail).Trim('.');
+                if (host.Contains('.') && Regex.IsMatch(host, @"^[a-zA-Z0-9.-]+$")) blocked.Add(host);
+            }
+            else
+            {
+                var host = line.TrimStart('.');
+                if (host.Length > 0 && !host.StartsWith('#')) blocked.Add(host);
+            }
         }
     }
 
@@ -92,7 +116,12 @@ internal sealed class BrowserWindow : Form
             };
             core.NavigationStarting += (_, e) =>
             {
-                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) && enabled && IsBlocked(uri)) { e.Cancel = true; Interlocked.Increment(ref blockedCount); }
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) && enabled && IsBlocked(uri))
+                {
+                    e.Cancel = true;
+                    Interlocked.Increment(ref blockedCount);
+                    count.Text = $"Blocked: {Volatile.Read(ref blockedCount)}";
+                }
                 else address.Text = e.Uri;
             };
             core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
@@ -102,7 +131,7 @@ internal sealed class BrowserWindow : Form
                 if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) && (uri.Scheme == "https" || uri.Scheme == "http") && (!enabled || !IsBlocked(uri))) core.Navigate(uri.AbsoluteUri);
             };
             Go(address.Text);
-            status.Text = $"Ready • {blocked.Count} blocked domains loaded";
+            status.Text = $"Ready • {blocked.Count:N0} ad/tracker host rules loaded";
         }
         catch (Exception ex)
         {
