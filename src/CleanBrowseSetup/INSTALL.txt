@@ -1,0 +1,23 @@
+CLEANBROWSE — INSTALLATION
+
+1. Extract the ZIP file first.
+2. Double-click CleanBrowseSetup.exe.
+3. Approve the Windows administrator prompt. It is needed to install Firefox and write Firefox's policy file.
+4. The installer downloads Firefox directly from Mozilla, installs the official uBlock Origin add-on, selects an expanded set of filter lists, and creates a CleanBrowse desktop shortcut.
+5. Use the new CleanBrowse desktop shortcut to browse with ad blocking.
+
+WHAT IT CONFIGURES
+- Official Firefox from Mozilla.
+- Official uBlock Origin from addons.mozilla.org.
+- uBlock's full network, cosmetic, and scriptlet filtering engine.
+- 23 filter-list selections, including EasyList, EasyPrivacy, uBlock's default security/privacy lists, and extra cookie, social-widget, popup, newsletter, chat, and annoyance filters.
+- Filter lists and the extension update through their maintainers.
+
+IMPORTANT
+- This does not promise literally zero ads on every page. Ads built into a site's own content or delivered in ways filters cannot distinguish may remain.
+- Extra annoyance lists can hide legitimate popups, widgets, or other page elements. If a site looks broken, use uBlock Origin's per-site control or adjust the filter lists.
+- Chrome is not changed, and Firefox is not made your Windows default browser. Use the CleanBrowse shortcut.
+- The first launch needs internet access so Firefox can install uBlock Origin and download the selected lists.
+- No Node.js, subscription, paid filter service, proxy, or account is required.
+
+If Windows blocks the unsigned setup app, do not turn off Windows security protections. You can install Firefox from https://www.firefox.com/ and add the official uBlock Origin from https://addons.mozilla.org/firefox/addon/ublock-origin/ instead.
