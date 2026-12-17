@@ -1,40 +1,44 @@
-# CleanBrowse — standalone ad-filtering browser
+# CleanBrowse — free Windows ad-blocking browser setup
 
-CleanBrowse is a free Windows desktop browser with network filtering built in. It uses Microsoft's WebView2 engine and combines a local hostname list with EasyList and EasyPrivacy network filter sources downloaded during the GitHub Actions build.
+**Recommended edition: CleanBrowse Browser Edition.** It configures Mozilla Firefox with the official, full **uBlock Origin** extension. This uses a maintained ad-blocking engine instead of the old hostname-only filter code.
 
-## Features
-- Opens websites in its own desktop window; no browser extension required.
-- Loads free EasyList + EasyPrivacy rules at build time and blocks matching ad/tracker hostnames.
-- Shows a running blocked-request count and the number of loaded host rules.
-- Lets you pause or resume blocking.
-- Back, forward, reload, home, and address bar controls.
-- Updated CleanBrowse shield logo is embedded as the EXE icon and used for the window/taskbar icon.
+## What the Browser Edition sets up
 
-## Important limitation
-This is substantially broader than the original starter blocklist, but it is not a full browser extension engine and cannot promise 0% ads. The app currently converts EasyList network rules into hostname blocks; it does not implement every cosmetic, scriptlet, exception, or advanced filter rule. Some websites serve ads from the same domains as normal content, and some sites may break when ad/tracker hosts are blocked.
+- Mozilla Firefox, downloaded from Mozilla's official download service if it is not already installed.
+- The official uBlock Origin extension, installed and updated through Mozilla Add-ons.
+- uBlock Origin's full network and cosmetic filtering engine.
+- A broad set of 23 uBlock filter-list selections: EasyList, EasyPrivacy, uBlock's default security/privacy and quick-fix lists, plus additional cookie, social-widget, popup, chat, newsletter, notification and annoyance filters.
+- A CleanBrowse desktop shortcut using the CleanBrowse shield icon.
 
-## Build a Windows EXE using free GitHub Actions
+The expanded filter-list set is selected through uBlock Origin's supported managed-settings interface. The lists themselves update from their maintainers; CleanBrowse does not download or interpret adblock rules itself.
+
+## Download and install
+
 1. Open the repository's **Actions** tab.
-2. Select **Build CleanBrowse for Windows**.
-3. Choose **Run workflow** and run it on `main`.
-4. Open the completed workflow run.
-5. Under **Artifacts**, download `CleanBrowse-Windows-x64` and extract the ZIP.
-6. Run `CleanBrowse.exe`.
+2. Select **Build CleanBrowse Browser Edition**.
+3. Open the latest successful run and download the **CleanBrowse-Browser-Windows-x64** artifact.
+4. Extract the ZIP file.
+5. Run CleanBrowseSetup.exe and approve the Windows administrator prompt.
+6. Use the new **CleanBrowse** desktop shortcut. The first launch needs internet access so Firefox can install uBlock Origin and fetch its filter lists.
 
-The workflow uses the standard GitHub-hosted runner. No Node.js or local compiler is required, and no paid service is used.
+The build uses free GitHub-hosted Actions and .NET. No Node.js, subscription, paid filter service, proxy, or account is required.
 
-## WebView2 Runtime
-The app bundles the .NET runtime but uses Microsoft's free Edge WebView2 Runtime for its embedded browser. Many Windows PCs already have it. If CleanBrowse says it is missing, install the **Evergreen Runtime** from Microsoft's official WebView2 page, then start CleanBrowse again.
+## Important limits
 
-## Edit the local block list
-Edit `src/CleanBrowse/blocked-domains.txt`. Use one hostname per line. Lines beginning with `#` are comments. The build downloads fresh EasyList and EasyPrivacy files, so do not edit the generated `adblock-filters.txt`.
+No browser can honestly promise that literally every advertisement on every website will disappear. Some promotions are part of a site's own content or are delivered in ways a filter cannot reliably distinguish. The selected annoyance lists are deliberately broad and can also hide legitimate cookie dialogs, widgets, or popups. When that happens, use uBlock Origin's per-site control or adjust its filter lists.
 
-## Privacy notes
-- The browser profile is stored locally under `%LOCALAPPDATA%\CleanBrowse\WebView2Profile`.
-- No proxy, account system, paid API, or telemetry service is included.
-- EasyList and EasyPrivacy are downloaded by the build workflow from their public filter-list endpoints.
+CleanBrowse does not change Chrome, does not change your Windows default browser, and does not replace your existing Firefox profile. Use the CleanBrowse desktop shortcut to open Firefox with the configured blocker.
 
-## Official references
-- [EasyList](https://easylist.to/)
-- [Microsoft WebView2 documentation](https://learn.microsoft.com/microsoft-edge/webview2/)
-- [Microsoft WebView2 Runtime downloads](https://developer.microsoft.com/microsoft-edge/webview2/)
+## Legacy Windows edition
+
+The earlier WebView2-based CleanBrowse EXE is still in src/CleanBrowse/ and can still be built with **Build CleanBrowse for Windows**. It only approximates filter rules as hostname blocks, so it is **not** the recommended edition for strong ad blocking.
+
+## Source and official references
+
+- [uBlock Origin on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/ublock-origin/)
+- [uBlock Origin source code and license](https://github.com/gorhill/uBlock)
+- [uBlock Origin filter-list configuration](https://github.com/gorhill/uBlock/wiki/Deploying-uBlock-Origin)
+- [Mozilla Firefox downloads](https://www.firefox.com/download/all/desktop-release/)
+- [Mozilla Firefox enterprise policy reference](https://mozilla.github.io/enterprise-admin-reference/)
+
+The setup application configures Firefox to install the official extension from Mozilla Add-ons and does not bundle a modified copy of uBlock Origin.
