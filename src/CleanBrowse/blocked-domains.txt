@@ -1,0 +1,63 @@
+# CleanBrowse starter domain list.
+# One hostname per line. Add another hostname here to block it on the next launch.
+# Advertising networks
+ad.doubleclick.net
+doubleclick.net
+googleadservices.com
+googlesyndication.com
+googleadsservices.com
+adservice.google.com
+googletagservices.com
+adnxs.com
+appnexus.com
+adsrvr.org
+adform.net
+adsafeprotected.com
+advertising.com
+amazon-adsystem.com
+bidswitch.net
+ casalemedia.com
+criteo.com
+criteo.net
+eyeota.net
+fwmrm.net
+getintent.com
+indexww.com
+lijit.com
+mathtag.com
+media.net
+moatads.com
+openx.net
+outbrain.com
+pubmatic.com
+quantserve.com
+scorecardresearch.com
+sharethrough.com
+smaato.net
+smartadserver.com
+taboola.com
+teads.tv
+triplelift.com
+undertone.com
+yieldmo.com
+zedo.com
+rubiconproject.com
+adroll.com
+adzerk.net
+bannersnack.com
+bluekai.com
+demdex.net
+krxd.net
+moookie1.com
+rlcdn.com
+turn.com
+serving-sys.com
+# Measurement and tracking endpoints (may affect analytics or some embedded features)
+google-analytics.com
+analytics.google.com
+hotjar.com
+static.hotjar.com
+mouseflow.com
+fullstory.com
+clarity.ms
+connect.facebook.net
