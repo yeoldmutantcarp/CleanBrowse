@@ -1,0 +1,48 @@
+name: Build CleanBrowse for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'src/CleanBrowse/**'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish self-contained Windows app
+        run: >-
+          dotnet publish src/CleanBrowse/CleanBrowse.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:PublishTrimmed=false
+          --output publish
+
+      - name: Package app
+        shell: pwsh
+        run: Compress-Archive -Path publish\* -DestinationPath CleanBrowse-Windows-x64.zip -Force
+
+      - name: Upload Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: CleanBrowse-Windows-x64
+          path: CleanBrowse-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
