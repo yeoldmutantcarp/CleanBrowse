@@ -1,0 +1,57 @@
+name: Build CleanBrowse Browser Edition
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'src/CleanBrowseSetup/**'
+      - 'src/CleanBrowse/generate-icon.ps1'
+      - '.github/workflows/build-browser.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Generate the CleanBrowse logo and icon
+        shell: pwsh
+        run: ./src/CleanBrowse/generate-icon.ps1
+
+      - name: Publish self-contained Windows setup app
+        run: >-
+          dotnet publish src/CleanBrowseSetup/CleanBrowseSetup.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:PublishTrimmed=false
+          --output publish
+
+      - name: Add installation instructions
+        shell: pwsh
+        run: Copy-Item src/CleanBrowseSetup/INSTALL.txt publish/INSTALL.txt -Force
+
+      - name: Package CleanBrowse Browser Edition
+        shell: pwsh
+        run: Compress-Archive -Path publish\* -DestinationPath CleanBrowse-Browser-Windows-x64.zip -Force
+
+      - name: Upload Windows setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: CleanBrowse-Browser-Windows-x64
+          path: CleanBrowse-Browser-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
